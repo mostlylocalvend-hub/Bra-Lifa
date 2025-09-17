@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    header {
+      background: #4caf50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+    }
+    .board {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      flex: 1 1 300px;
+      padding: 1rem;
+    }
+    h2 { margin-top: 0; }
+    .task {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: .5rem;
+      margin-bottom: .5rem;
+      background: #fafafa;
+    }
+    .task small { display: block; color: #666; }
+    button, select, input, textarea {
+      margin: .25rem 0;
+    }
+    form {
+      margin-top: 1rem;
+      border-top: 1px solid #ddd;
+      padding-top: .5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Shared Task Tracker</h1>
+  </header>
+
+  <div class="container">
+    <div class="board" id="general">
+      <h2>General Objectives</h2>
+      <div class="tasks"></div>
+      <form class="taskForm">
+        <input type="text" placeholder="Task title" required><br>
+        <textarea placeholder="Description"></textarea><br>
+        <input type="url" placeholder="Link (optional)"><br>
+        <label>Difficulty:
+          <select>
+            <option>Easy</option>
+            <option>Medium</option>
+            <option>Hard</option>
+          </select>
+        </label><br>
+        <label>Status:
+          <select>
+            <option>Need to start</option>
+            <option>Started</option>
+            <option>Need to review</option>
+            <option>Finished</option>
+          </select>
+        </label><br>
+        <button type="submit">Add Task</button>
+      </form>
+    </div>
+
+    <div class="board" id="weekly">
+      <h2>Please Do This Week</h2>
+      <div class="tasks"></div>
+      <form class="taskForm">…same fields…</form>
+    </div>
+
+    <div class="board" id="opportunities">
+      <h2>Keep Eyes & Ears Open For…</h2>
+      <div class="tasks"></div>
+      <form class="taskForm">…same fields…</form>
+    </div>
+  </div>
+
+  <script>
+    const boards = ["general","weekly","opportunities"];
+
+    boards.forEach(boardId => {
+      const board = document.getElementById(boardId);
+      const form = board.querySelector(".taskForm");
+      const tasksDiv = board.querySelector(".tasks");
+
+      // load tasks
+      const saved = JSON.parse(localStorage.getItem(boardId) || "[]");
+      saved.forEach(t => renderTask(t, tasksDiv));
+
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const [titleEl, descEl, linkEl, diffEl, statusEl] = form.elements;
+        const task = {
+          title: titleEl.value,
+          description: descEl.value,
+          link: linkEl.value,
+          difficulty: diffEl.value,
+          status: statusEl.value
+        };
+        renderTask(task, tasksDiv);
+        saved.push(task);
+        localStorage.setItem(boardId, JSON.stringify(saved));
+        form.reset();
+      });
+    });
+
+    function renderTask(task, container){
+      const div = document.createElement("div");
+      div.className = "task";
+      div.innerHTML = `
+        <strong>${task.title}</strong><br>
+        <small>${task.description}</small>
+        ${task.link ? `<a href="${task.link}" target="_blank">Link</a><br>` : ""}
+        <small>Difficulty: ${task.difficulty}</small>
+        <small>Status: ${task.status}</small>
+      `;
+      container.appendChild(div);
+    }
+  </script>
+</body>
+</html>
